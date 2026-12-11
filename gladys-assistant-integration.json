@@ -3,147 +3,438 @@
   "type": "device",
   "name": "Rehau Nea Smart",
   "description": {
-    "en": "Plancher chauffant Rehau",
-    "fr": "Intégration Rehau Nea Smart pour Gladys Assistant.",
-    "de": "Rehau Nea Smart-Integration für Gladys Assistant.",
-    "es": "Integración de Rehau Nea Smart para Gladys Assistant."
+    "en": "Rehau Nea Smart 2.0 underfloor heating, local control",
+    "fr": "Plancher chauffant Rehau Nea Smart 2.0, en local",
+    "de": "Rehau Nea Smart 2.0 Fußbodenheizung, lokal steuern",
+    "es": "Suelo radiante Rehau Nea Smart 2.0, en local"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-rehau-nea-smart:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-rehau-nea-smart/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Needs the community \"Rehau Neasmart 2.0 Gateway\" add-on on your network: it reads the base station and serves it over a local REST API. No Rehau account, no cloud.",
+        "fr": "Nécessite l'add-on communautaire « Rehau Neasmart 2.0 Gateway » sur votre réseau : il lit la base et l'expose via une API REST locale. Pas de compte Rehau, pas de cloud.",
+        "de": "Benötigt das Community-Add-on „Rehau Neasmart 2.0 Gateway“ in Ihrem Netzwerk: Es liest die Basisstation und stellt sie über eine lokale REST-API bereit. Kein Rehau-Konto, keine Cloud.",
+        "es": "Requiere el complemento comunitario «Rehau Neasmart 2.0 Gateway» en tu red: lee la estación base y la ofrece por una API REST local. Sin cuenta Rehau ni nube."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/MatteoManzoni/RehauNeasmart2.0_Gateway",
+          "label": {
+            "en": "Gateway add-on",
+            "fr": "Add-on passerelle",
+            "de": "Gateway-Add-on",
+            "es": "Complemento pasarela"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "gateway_host",
+      "type": "string",
+      "label": {
+        "en": "Gateway address",
+        "fr": "Adresse de la passerelle",
+        "de": "Gateway-Adresse",
+        "es": "Dirección de la pasarela"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "IP address or host name of the gateway on your network.",
+        "fr": "Adresse IP ou nom d'hôte de la passerelle sur votre réseau.",
+        "de": "IP-Adresse oder Hostname des Gateways in Ihrem Netzwerk.",
+        "es": "Dirección IP o nombre de host de la pasarela en tu red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
+      "key": "gateway_port",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Gateway port",
+        "fr": "Port de la passerelle",
+        "de": "Gateway-Port",
+        "es": "Puerto de la pasarela"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
+      "description": {
+        "en": "Port of the gateway REST API (not the Modbus one).",
+        "fr": "Port de l'API REST de la passerelle (pas celui de Modbus).",
+        "de": "Port der REST-API des Gateways (nicht der Modbus-Port).",
+        "es": "Puerto de la API REST de la pasarela (no el de Modbus)."
+      },
       "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "default": 5000,
+      "min": 1,
+      "max": 65535
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "zones",
+      "type": "string",
+      "label": {
+        "en": "Rooms",
+        "fr": "Pièces",
+        "de": "Räume",
+        "es": "Habitaciones"
+      },
+      "description": {
+        "en": "One entry per room as base.channel:name, comma separated. Base 1 to 5, channel 1 to 12.",
+        "fr": "Une entrée par pièce au format base.canal:nom, séparées par des virgules. Base 1 à 5, canal 1 à 12.",
+        "de": "Ein Eintrag pro Raum als Basis.Kanal:Name, durch Komma getrennt. Basis 1 bis 5, Kanal 1 bis 12.",
+        "es": "Una entrada por habitación como base.canal:nombre, separadas por comas. Base 1 a 5, canal 1 a 12."
+      },
+      "placeholder": {
+        "en": "1.1:Living room, 1.2:Bedroom",
+        "fr": "1.1:Salon, 1.2:Chambre",
+        "de": "1.1:Wohnzimmer, 1.2:Schlafzimmer",
+        "es": "1.1:Salón, 1.2:Dormitorio"
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": ""
+    },
+    {
+      "key": "mixed_groups",
+      "type": "number",
+      "label": {
+        "en": "Mixed circuits",
+        "fr": "Circuits mélangés",
+        "de": "Mischerkreise",
+        "es": "Circuitos mezclados"
+      },
+      "description": {
+        "en": "Number of mixed circuits to read (0 to 3).",
+        "fr": "Nombre de circuits mélangés à lire (0 à 3).",
+        "de": "Anzahl der auszulesenden Mischerkreise (0 bis 3).",
+        "es": "Número de circuitos mezclados a leer (0 a 3)."
+      },
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 3
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the gateway is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de la passerelle, en secondes (une minute minimum).",
+        "de": "Wie oft das Gateway gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la pasarela, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_gateway",
+      "label": {
+        "en": "Test the gateway",
+        "fr": "Tester la passerelle",
+        "de": "Gateway testen",
+        "es": "Probar la pasarela"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "heating_mode_changed",
+      "label": {
+        "en": "Heating mode changed",
+        "fr": "Mode de chauffage modifié",
+        "de": "Heizmodus geändert",
+        "es": "Modo de calefacción cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The global mode of the installation changed (heating, cooling, automatic...).",
+        "fr": "Le mode global de l'installation a changé (chauffage, refroidissement, auto...).",
+        "de": "Der globale Modus der Anlage hat sich geändert (Heizen, Kühlen, Automatik ...).",
+        "es": "El modo global de la instalación cambió (calefacción, refrigeración, auto...)."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "mode",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "auto",
+              "label": {
+                "en": "Automatic",
+                "fr": "Automatique",
+                "de": "Automatik",
+                "es": "Automático"
+              }
+            },
+            {
+              "value": "heating",
+              "label": {
+                "en": "Heating",
+                "fr": "Chauffage",
+                "de": "Heizen",
+                "es": "Calefacción"
+              }
+            },
+            {
+              "value": "cooling",
+              "label": {
+                "en": "Cooling",
+                "fr": "Refroidissement",
+                "de": "Kühlen",
+                "es": "Refrigeración"
+              }
+            },
+            {
+              "value": "manual_heating",
+              "label": {
+                "en": "Manual heating",
+                "fr": "Chauffage manuel",
+                "de": "Manuelles Heizen",
+                "es": "Calefacción manual"
+              }
+            },
+            {
+              "value": "manual_cooling",
+              "label": {
+                "en": "Manual cooling",
+                "fr": "Refroidissement manuel",
+                "de": "Manuelles Kühlen",
+                "es": "Refrigeración manual"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "mode",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          }
         }
       ]
+    },
+    {
+      "key": "alert_raised",
+      "label": {
+        "en": "Alert raised",
+        "fr": "Alerte levée",
+        "de": "Meldung ausgelöst",
+        "es": "Alerta activada"
+      },
+      "description": {
+        "en": "The base station reports a new hint, warning or error.",
+        "fr": "La base signale une nouvelle information, un avertissement ou une erreur.",
+        "de": "Die Basisstation meldet einen neuen Hinweis, eine Warnung oder einen Fehler.",
+        "es": "La estación base notifica un nuevo aviso, advertencia o error."
+      },
+      "fields": [
+        {
+          "key": "level",
+          "type": "multi_select",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          },
+          "options": [
+            {
+              "value": "hint",
+              "label": {
+                "en": "Hint",
+                "fr": "Information",
+                "de": "Hinweis",
+                "es": "Aviso"
+              }
+            },
+            {
+              "value": "warning",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Advertencia"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gateway_offline",
+      "label": {
+        "en": "Gateway unreachable",
+        "fr": "Passerelle injoignable",
+        "de": "Gateway nicht erreichbar",
+        "es": "Pasarela inaccesible"
+      },
+      "description": {
+        "en": "The gateway stopped answering after having worked.",
+        "fr": "La passerelle ne répond plus alors qu'elle fonctionnait.",
+        "de": "Das Gateway antwortet nicht mehr, obwohl es zuvor funktionierte.",
+        "es": "La pasarela dejó de responder tras haber funcionado."
+      }
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_global_mode",
+      "label": {
+        "en": "Set the heating mode",
+        "fr": "Régler le mode de chauffage",
+        "de": "Heizmodus einstellen",
+        "es": "Ajustar el modo de calefacción"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Change the global mode of the installation.",
+        "fr": "Change le mode global de l'installation.",
+        "de": "Ändert den globalen Modus der Anlage.",
+        "es": "Cambia el modo global de la instalación."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "en": "Automatic",
+                "fr": "Automatique",
+                "de": "Automatik",
+                "es": "Automático"
+              }
+            },
+            {
+              "value": "heating",
+              "label": {
+                "en": "Heating",
+                "fr": "Chauffage",
+                "de": "Heizen",
+                "es": "Calefacción"
+              }
+            },
+            {
+              "value": "cooling",
+              "label": {
+                "en": "Cooling",
+                "fr": "Refroidissement",
+                "de": "Kühlen",
+                "es": "Refrigeración"
+              }
+            },
+            {
+              "value": "manual_heating",
+              "label": {
+                "en": "Manual heating",
+                "fr": "Chauffage manuel",
+                "de": "Manuelles Heizen",
+                "es": "Calefacción manual"
+              }
+            },
+            {
+              "value": "manual_cooling",
+              "label": {
+                "en": "Manual cooling",
+                "fr": "Refroidissement manuel",
+                "de": "Manuelles Kühlen",
+                "es": "Refrigeración manual"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_zone_setpoint",
+      "label": {
+        "en": "Set a room target temperature",
+        "fr": "Régler la consigne d'une pièce",
+        "de": "Solltemperatur eines Raums setzen",
+        "es": "Ajustar la consigna de una habitación"
+      },
+      "description": {
+        "en": "Set the target temperature of a room (5 to 30 °C).",
+        "fr": "Règle la température de consigne d'une pièce (5 à 30 °C).",
+        "de": "Setzt die Solltemperatur eines Raums (5 bis 30 °C).",
+        "es": "Ajusta la temperatura objetivo de una habitación (5 a 30 °C)."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -151,29 +442,88 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Room",
+            "fr": "Pièce",
+            "de": "Raum",
+            "es": "Habitación"
+          },
           "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          },
+          "required": true,
+          "default": 20,
+          "min": 5,
+          "max": 30
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "applied",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_now",
+      "label": {
+        "en": "Refresh the heating",
+        "fr": "Rafraîchir le chauffage",
+        "de": "Heizung aktualisieren",
+        "es": "Actualizar la calefacción"
+      },
+      "description": {
+        "en": "Read the gateway right now, without waiting for the next poll.",
+        "fr": "Lit la passerelle tout de suite, sans attendre la prochaine lecture.",
+        "de": "Liest das Gateway sofort, ohne die nächste Abfrage abzuwarten.",
+        "es": "Lee la pasarela ahora mismo, sin esperar a la próxima lectura."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "refreshed",
+          "type": "number",
+          "label": {
+            "en": "Devices refreshed",
+            "fr": "Appareils rafraîchis",
+            "de": "Aktualisierte Geräte",
+            "es": "Dispositivos actualizados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "heating_status",
+      "label": {
+        "en": "Heating status",
+        "fr": "État du chauffage",
+        "de": "Heizungsstatus",
+        "es": "Estado de la calefacción"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Outside temperature, mode, alerts and the temperature of each room.",
+        "fr": "Température extérieure, mode, alertes et température de chaque pièce.",
+        "de": "Außentemperatur, Modus, Meldungen und Temperatur jedes Raums.",
+        "es": "Temperatura exterior, modo, alertas y temperatura de cada habitación."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 30
     }
   ]
 }

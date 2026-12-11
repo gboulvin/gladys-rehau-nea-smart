@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2a44"/>
+      <stop offset="1" stop-color="#0f1626"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- floor slab -->
+  <rect x="0" y="380" width="800" height="154" fill="#2b3550"/>
+  <rect x="0" y="372" width="800" height="12" fill="#3b4a6e"/>
+  <!-- underfloor heating pipe loop -->
+  <path d="M60 430 H700 a28 28 0 0 1 0 56 H100 a28 28 0 0 1 0 -56" fill="none" stroke="#e8573d" stroke-width="12" stroke-linecap="round"/>
+  <path d="M60 430 H700" fill="none" stroke="#ff9d73" stroke-width="3" stroke-dasharray="14 18"/>
+  <!-- rising heat waves -->
+  <g fill="none" stroke="#ff9d73" stroke-width="9" stroke-linecap="round">
+    <path d="M150 350 q-20 -30 0 -60 q20 -30 0 -60"/>
+    <path d="M400 350 q-20 -30 0 -60 q20 -30 0 -60"/>
+    <path d="M650 350 q-20 -30 0 -60 q20 -30 0 -60"/>
+  </g>
+  <!-- title -->
+  <text x="400" y="110" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="78" font-weight="700" fill="#ffffff">REHAU</text>
+  <text x="400" y="178" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="52" font-weight="600" fill="#ff9d73">Nea Smart</text>
+</svg>
