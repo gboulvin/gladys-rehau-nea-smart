@@ -1,33 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { DEFAULT_CONFIG, normalizeConfig, parseZones } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
+test('normalizeConfig returns the defaults without argument', () => {
   assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
-});
-
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
+test('normalizeConfig cleans the host and coerces numbers from a form', () => {
+  const config = normalizeConfig({
+    gateway_host: ' http://192.168.1.50/ ',
+    gateway_port: '8099',
+    mixed_groups: '9',
+    poll_frequency: 'abc',
+  });
+  assert.equal(config.gateway_host, '192.168.1.50');
+  assert.equal(config.gateway_port, 8099);
+  assert.equal(config.mixed_groups, 3, 'capped to the 3 circuits of the system');
   assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
 });
 
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('parseZones reads base.channel:name entries and ignores the invalid ones', () => {
+  const zones = parseZones('1.1:Living room, 2.12, 6.1:Nope, 1.13:Nope, bad, 1.1:Again');
+  assert.deepEqual(
+    zones.map((z) => [z.id, z.name]),
+    [
+      ['1-1', 'Living room'],
+      ['2-12', 'Zone 2.12'],
+    ],
+  );
+  assert.deepEqual(parseZones(''), []);
 });
